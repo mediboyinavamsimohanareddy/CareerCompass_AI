@@ -9,7 +9,7 @@ CareerCompass AI is a dynamic, AI-powered career development platform built for 
 ## 📹 Video Demonstration for Hackathon Jury
 
 🎥 **Google Drive Demo Video Link:**
-[Click here to watch the complete CareerCompass AI Video Demonstration](https://drive.google.com/file/d/YOUR_GOOGLE_DRIVE_VIDEO_LINK_HERE/view?usp=sharing)
+[Click here to watch the complete CareerCompass AI Video Demonstration](https://drive.google.com/file/d/1Wxam9GQwdbvJ0yD221J0mgHdKx9cMUT3/view?usp=sharing)
 
 *(Note: Replace the link above with your exact Google Drive video URL)*
 
