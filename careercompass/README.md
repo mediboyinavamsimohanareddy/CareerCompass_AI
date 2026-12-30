@@ -1,144 +1,180 @@
-# CAREERCOMPASS AI — Full-Stack Prototype
+# CareerCompass AI — AI-Powered Career Guidance & Learning Platform
 
-> **Tagline:** “Discover Your Potential. Identify Your Gaps. Build Your Future.”
+> **Discover Your Potential. Identify Your Gaps. Build Your Future.**
 
-CareerCompass AI is a dynamic, AI-powered career development platform built for college students and professionals. It provides personalized career recommendations across 10 technology domains, identifies skill gaps, tracks daily learning consistency, generates 12-week learning roadmaps with stage unlocking, and features a ChatGPT-like AI Assistant powered by Google Gemini.
+![Java](https://img.shields.io/badge/Java-17-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.3-brightgreen)
+![React](https://img.shields.io/badge/React-18-blue)
+![MySQL](https://img.shields.io/badge/MySQL-8-blue)
+![Gemini](https://img.shields.io/badge/Google%20Gemini-AI-4285F4)
+
+CareerCompass AI is a full-stack career development platform for college students and working professionals. It delivers personalized career recommendations across **10 technology domains**, performs dynamic **skill-gap analysis**, generates **12-week learning roadmaps** with sequential stage unlocking, tracks **daily learning streaks**, and provides a **multi-turn AI assistant** powered by Google Gemini.
 
 ---
 
-## 📹 Video Demonstration for Hackathon Jury
+## 🎥 Demo Video
 
-🎥 **Google Drive Demo Video Link:**
-[Click here to watch the complete CareerCompass AI Video Demonstration](https://drive.google.com/file/d/1Wxam9GQwdbvJ0yD221J0mgHdKx9cMUT3/view?usp=sharing)
+🎬 **[Watch the CareerCompass AI Demo Video (Google Drive)](https://drive.google.com/file/d/1Wxam9GQwdbvJ0yD221J0mgHdKx9cMUT3/view?usp=sharing)**
 
-*(Note: Replace the link above with your exact Google Drive video URL)*
+---
+
+## 🏆 Key Features
+
+1. **Multi-Role Authentication (Student vs. Professional):** Registration and login with role-specific profile fields and automated admin email notifications via **JavaMailSender**.
+2. **Career Catalogue & Recommendations:** Dynamic, profile-based career recommendations across **10 technology domains** (Full Stack Developer, AI/ML Engineer, Data Scientist, Cybersecurity Engineer, Cloud Engineer, Java Backend Developer, UI/UX Designer, DevOps Engineer, Data Analyst, and Software Engineer), each with specific roles, technologies, and responsibilities.
+3. **Skill-Gap Analysis & Daily Consistency Engine:** Computes skill gaps for any target career, generates a 7-day practice plan, tracks daily learning streaks, and produces weekly progress reports.
+4. **12-Week Learning Roadmaps with Stage Unlocking:** Structured across **4 sequential phases** (0% initial completion); advanced phases unlock only after the preceding phase reaches 100%, with completion modals and progress tracking persisted in MySQL.
+5. **Multi-Turn AI Assistant (Google Gemini):** Context-aware conversations with server-side API key isolation, persistent chat history (`New Chat` / `Delete Chat`), syntax-highlighted code blocks with copy support, and curated **YouTube, GitHub, and official documentation** resource links.
 
 ---
 
 ## 🚀 Tech Stack
 
-### Frontend
-- **Framework:** React.js (Vite)
-- **Styling:** Tailwind CSS (custom SaaS design matching 4px grid tokens)
-- **Icons:** Lucide React
-- **Routing:** React Router DOM v6
-- **HTTP Client:** Axios
-- **Charts:** Recharts
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend** | React 18 (Vite), Tailwind CSS, React Router DOM v6, Context API, Axios, Recharts, Lucide React |
+| **Backend** | Java 17, Spring Boot 3.2.3 (Spring Web, Spring Data JPA, Bean Validation, Spring Mail / JavaMailSender) |
+| **Build Tool** | Maven (Maven Wrapper included: `mvnw` / `mvnw.cmd`) |
+| **Database** | MySQL 8 (`careercompass_db`) via Hibernate ORM |
+| **AI Engine** | Google Gemini API — called exclusively from the Spring Boot backend (never exposed to the browser) |
 
-### Backend
-- **Language:** Java 17
-- **Framework:** Spring Boot 3.2.x (Spring Web, Spring Data JPA, Validation, JavaMailSender)
-- **Build Tool:** Maven (with portable Maven wrapper `mvnw.cmd`)
-- **Database:** MySQL (`careercompass_db`)
-- **AI Engine:** Google Gemini API (`gemini-3.5-flash`) called exclusively from Spring Boot backend
+---
+
+## 🏗️ Architecture & Engineering Highlights
+
+- **Layered Backend Design:** **36 REST API endpoints** across **10 Spring Boot REST controllers**, cleanly separated into `controller` → `service` → `repository` layers with DTO-based request/response contracts, Bean Validation, and centralized `GlobalExceptionHandler` error handling.
+- **Secure AI Gateway:** Gemini API requests are proxied through Spring Boot (`GeminiService`), keeping API keys server-side and adding health checks and model-endpoint fallback handling.
+- **Stateless REST Communication:** Frontend communicates with backend REST APIs through an Axios client with Vite dev-server proxying (`/api` → `localhost:8080`) for zero-config local CORS handling.
+- **Relational Persistence:** 12 JPA entities modeling students, recommendations, skill-gap analyses, roadmaps, tasks, daily learning plans, streaks, weekly reports, saved resources, and chat conversations/messages.
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-careercompass/
-├── backend/
-│   ├── src/main/java/com/careercompass/
-│   │   ├── config/              # CorsConfig (CORS allowed for React frontend)
-│   │   ├── controller/          # AiChatController, AuthController, CareerController, DailyLearningController, HealthController, ResourceController, RoadmapController, SkillController, StudentController
-│   │   ├── dto/                 # AssistantChatDTO, AuthDTO, CareerRecommendDTO, ResourceDTO, RoadmapDTO, SkillAnalysisDTO, StudentProfileDTO
-│   │   ├── entity/              # CareerRecommendation, ChatConversation, ChatMessage, DailyLearningPlan, DailyLearningTask, LearningRoadmap, LearningStreak, RoadmapTask, SavedResource, SkillGapAnalysis, Student, WeeklyLearningReport
-│   │   ├── exception/           # GlobalExceptionHandler
-│   │   ├── repository/          # JPA Repositories
-│   │   └── service/             # AiChatService, AuthService, CareerDataService, CareerRecommendationService, DailyLearningService, DocumentationSearchService, EmailService, GeminiService, GitHubResourceService, LearningRoadmapService, ResourceSearchService, SkillGapAnalysisService, StudentService, YouTubeResourceService
-│   ├── src/main/resources/
-│   │   └── application.properties # MySQL & Gemini AI Configuration
-│   ├── .env.example
-│   └── pom.xml
-└── frontend/
-    ├── src/
-    │   ├── components/          # ErrorBoundary, Header, ModuleCompletionModal, Sidebar, DemoBanner
-    │   ├── context/             # AuthContext (Student vs Professional Session)
-    │   ├── pages/               # AIAssistant, CareerDetails, CareerRecommendations, Dashboard, LearningRoadmap, Login, MyProfile, Settings, SkillGapAnalysis
-    │   ├── services/            # Axios API Client
-    │   ├── App.jsx
-    │   ├── index.css
-    │   └── main.jsx
-    ├── tailwind.config.js
-    ├── vite.config.js
-    └── package.json
+CareerCompass_AI/
+└── careercompass/
+    ├── backend/
+    │   ├── src/main/java/com/careercompass/
+    │   │   ├── config/              # CORS configuration
+    │   │   ├── controller/          # Auth, Career, Skill, Roadmap, Learning, Resource, AI Chat, Health
+    │   │   ├── dto/                 # Request/response DTOs
+    │   │   ├── entity/              # JPA entities (Student, Roadmap, ChatMessage, Streak, etc.)
+    │   │   ├── exception/           # GlobalExceptionHandler
+    │   │   ├── repository/          # Spring Data JPA repositories
+    │   │   └── service/             # Business logic, GeminiService, EmailService, resource search
+    │   ├── src/main/resources/
+    │   │   └── application.properties
+    │   ├── .env.example
+    │   ├── mvnw / mvnw.cmd          # Maven Wrapper scripts
+    │   └── pom.xml
+    └── frontend/
+        ├── src/
+        │   ├── components/          # Sidebar, Header, ModuleCompletionModal, ErrorBoundary
+        │   ├── context/             # AuthContext (Student / Professional sessions)
+        │   ├── pages/               # Dashboard, CareerRecommendations, SkillGapAnalysis, Roadmap, AIAssistant
+        │   ├── services/            # Axios API client
+        │   ├── App.jsx
+        │   └── main.jsx
+        ├── vite.config.js           # Port 3000 + /api proxy to localhost:8080
+        └── package.json
 ```
 
 ---
 
-## 🛠️ Step-by-Step Setup & Running Guide
+## 🛠️ Setup & Running Locally
 
-### 1. Database Setup (MySQL)
-Create the MySQL database:
-```sql
-CREATE DATABASE careercompass_db;
+### Prerequisites
+- **Java JDK 17+**
+- **MySQL 8+** running on port `3306`
+- **Node.js 18+ and npm**
+- A **Google Gemini API key** ([Google AI Studio](https://aistudio.google.com/))
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mediboyinavamsimohanareddy/CareerCompass_AI.git
+cd CareerCompass_AI
 ```
 
-### 2. Backend Setup (Java 17 + Spring Boot)
-1. Navigate to the backend directory:
-   ```bash
-   cd careercompass/backend
-   ```
-2. Update `src/main/resources/application.properties` with your MySQL and Gemini credentials:
-   ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/careercompass_db?createDatabaseIfNotExist=true&useSSL=false
-   spring.datasource.username=root
-   spring.datasource.password=your_mysql_password
-   gemini.api.key=YOUR_GEMINI_API_KEY
-   ```
-3. Build and run the Spring Boot application using the portable Maven wrapper:
-   ```powershell
-   .\mvnw.cmd spring-boot:run
-   ```
-   The backend will start at `http://localhost:8080`.
+### 2. Configure Environment Variables (Backend)
 
-### 3. Frontend Setup (React + Vite + Tailwind)
-1. Navigate to the frontend directory:
-   ```bash
-   cd careercompass/frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-   The frontend will start at `http://localhost:3000`.
+The backend reads configuration from environment variables (see `careercompass/backend/.env.example` and `application.properties`):
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | *(empty)* | Your Google Gemini API key (required for live AI responses) |
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3306/careercompass_db?...` | JDBC URL (`createDatabaseIfNotExist=true` auto-creates the DB) |
+| `SPRING_DATASOURCE_USERNAME` | `root` | MySQL username |
+| `SPRING_DATASOURCE_PASSWORD` | *(local default in properties)* | MySQL password |
+
+Set them in your terminal before starting the backend:
+
+**Windows (PowerShell):**
+```powershell
+$env:GEMINI_API_KEY="your_gemini_api_key_here"
+$env:SPRING_DATASOURCE_PASSWORD="your_mysql_password"
+```
+
+**macOS / Linux (bash/zsh):**
+```bash
+export GEMINI_API_KEY="your_gemini_api_key_here"
+export SPRING_DATASOURCE_PASSWORD="your_mysql_password"
+```
+
+> Alternatively, you can set `spring.datasource.password` and `gemini.api.key` directly in `careercompass/backend/src/main/resources/application.properties` for local testing (never commit real credentials).
+
+### 3. Run the Spring Boot Backend
+
+Using the included Maven Wrapper:
+
+```bash
+cd careercompass/backend
+
+# Windows
+.\mvnw.cmd spring-boot:run
+
+# macOS / Linux
+./mvnw spring-boot:run
+```
+
+Or with a system-installed Maven: `mvn spring-boot:run`.
+
+The API starts at **`http://localhost:8080`** (health check: `GET http://localhost:8080/api/health`).
+
+### 4. Run the React Frontend
+
+Open a second terminal (environment variables from step 2 are not needed for the frontend):
+
+```bash
+cd careercompass/frontend
+npm install
+npm run dev
+```
+
+The app opens at **`http://localhost:3000`**. API requests to `/api` are automatically proxied to `http://localhost:8080` by Vite.
 
 ---
 
-## 📡 REST API Documentation
+## 📡 REST API Reference
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Backend service health check |
-| `GET` | `/api/ai/health` | Google Gemini API connection status check |
-| `POST` | `/api/auth/login` | Student / Professional authentication |
-| `POST` | `/api/auth/register` | Account registration with Admin Email Alert |
-| `GET` | `/api/careers` | Catalogue of all 10 technology careers |
-| `GET` | `/api/careers/{careerId}` | Career details, job roles & technology stack |
-| `POST` | `/api/career/recommend` | Dynamic profile-based career recommendations |
-| `POST` | `/api/skills/analyze` | Dynamic career skill gap analysis |
-| `GET` | `/api/roadmap/{studentId}/{careerId}` | Career-specific 12-week roadmap |
-| `PUT` | `/api/roadmap/tasks/{taskId}/progress` | Toggle roadmap task completion status |
-| `POST` | `/api/roadmap/reset/{studentId}/{careerId}` | Reset roadmap progress back to 0% |
-| `POST` | `/api/ai/chat` | Multi-turn ChatGPT-like general-purpose AI chat |
-| `GET` | `/api/ai/conversations/{studentId}` | Fetch student chat conversation history |
-| `GET` | `/api/learning/daily-plan/{studentId}/{careerId}` | 7-day daily skill improvement plan |
-| `PUT` | `/api/learning/tasks/{taskId}/complete` | Complete daily learning task & update streak |
-| `GET` | `/api/learning/streak/{studentId}` | Fetch daily learning streak |
+| `GET` | `/api/ai/health` | Google Gemini API connection status |
+| `POST` | `/api/auth/register` | User registration with admin email alert |
+| `POST` | `/api/auth/login` | Student / Professional login |
+| `GET` | `/api/careers` | List all 10 technology career domains |
+| `GET` | `/api/careers/{careerId}` | Career details, job roles, and tech stack |
+| `POST` | `/api/career/recommend` | Profile-based career recommendations |
+| `POST` | `/api/skills/analyze` | Skill-gap analysis for a target career |
+| `GET` | `/api/roadmap/{studentId}/{careerId}` | Get 12-week learning roadmap |
+| `PUT` | `/api/roadmap/tasks/{taskId}/progress` | Update roadmap task completion |
+| `POST` | `/api/roadmap/reset/{studentId}/{careerId}` | Reset roadmap progress to 0% |
+| `POST` | `/api/ai/chat` | Multi-turn AI assistant chat |
+| `GET` | `/api/ai/conversations/{studentId}` | Fetch user's chat conversation history |
+| `GET` | `/api/learning/daily-plan/{studentId}/{careerId}` | Get 7-day daily practice plan |
+| `PUT` | `/api/learning/tasks/{taskId}/complete` | Complete daily task and update streak |
+| `GET` | `/api/learning/streak/{studentId}` | Fetch current learning streak |
 | `GET` | `/api/learning/weekly-report/{studentId}/{careerId}` | Fetch weekly consistency report |
-| `POST` | `/api/resources/save` | Bookmark learning resource to MySQL |
-
----
-
-## 🏆 Key Features Implemented
-
-1. **Multi-Role Authentication (Student vs Professional):** Login and registration with role-specific profile fields and automated admin email notification dispatch upon signup/login.
-2. **10 Dynamic Technology Careers:** Full Stack Developer, AI/ML Engineer, Data Scientist, Cybersecurity Engineer, Cloud Engineer, Java Backend Developer, UI/UX Designer, DevOps Engineer, Data Analyst, and Software Engineer with specific job roles, technologies, and responsibilities.
-3. **Dynamic Skill Gap Analysis & Daily Consistency System:** Calculates skill gaps for any selected career, features a 7-day daily practice plan, a daily consistency streak counter (🔥), and a weekly progress report modal.
-4. **Learning Roadmap & Stage Unlocking:** 12-week roadmap across 4 phases starting at **0% completion**. Stage 2, 3, and 4 unlock sequentially as previous stages reach 100% completion. Features a celebratory **Module Completion Modal** with confetti animations and motivational quotes.
-5. **ChatGPT-like General-Purpose AI Assistant:** Powered by Google Gemini (`gemini-3.5-flash`) with multi-turn conversation memory, chat history sidebar (`New Chat`, `Delete Chat`), dark code syntax blocks with a `Copy Code` button, and topic-specific YouTube, GitHub, and Official Documentation resource links.
+| `POST` | `/api/resources/save` | Bookmark a learning resource to MySQL |
